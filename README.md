@@ -110,6 +110,12 @@ flagged a hypothetical concern on a correct README. Both are now explicit rules 
 [`agent.py`](src/readme_stranger/agent.py): follow the document's order, and report only problems
 actually hit. Code also forces the verdict down from "works" whenever any workaround was needed.
 
+**On real repos:** we ran it on 8 small Python CLIs from GitHub and checked every finding by hand.
+It found **5 real README problems**, for example a `cd` into a folder the clone step never creates,
+and a documented command missing from the released package. It also raised **15 false alarms**,
+mostly from trying every alternative install method and from treating colour output as a
+mismatch. Details and every report: [eval/real-repos](eval/real-repos/README.md).
+
 Run it yourself (about 2 minutes, 5 cases in parallel):
 
 ```bash
