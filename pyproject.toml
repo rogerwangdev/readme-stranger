@@ -1,0 +1,29 @@
+[project]
+name = "readme-stranger"
+version = "0.1.0"
+description = "An agent that follows your README in a fresh Docker container and reports where a stranger would get stuck."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["openai>=1.60"]
+keywords = ["readme", "documentation", "agent", "llm", "docker", "onboarding"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Environment :: Console",
+    "Topic :: Software Development :: Documentation",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.scripts]
+readme-stranger = "readme_stranger.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "README.md", "LICENSE"]
