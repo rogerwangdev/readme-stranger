@@ -1,7 +1,7 @@
 {
   "model": "gpt-5.4-mini",
   "broken_caught": "8/8",
-  "clean_passed": "2/2",
+  "clean_passed": "3/4",
   "rows": [
     {
       "case": "clean",
@@ -9,7 +9,7 @@
       "verdict": "works",
       "found": [],
       "expected": [],
-      "commands": 5
+      "commands": 6
     },
     {
       "case": "clean_venv",
@@ -17,7 +17,23 @@
       "verdict": "works",
       "found": [],
       "expected": [],
-      "commands": 7
+      "commands": 9
+    },
+    {
+      "case": "clean_alternatives",
+      "ok": true,
+      "verdict": "works",
+      "found": [],
+      "expected": [],
+      "commands": 6
+    },
+    {
+      "case": "clean_placeholder",
+      "ok": false,
+      "verdict": "works_with_gaps",
+      "found": [],
+      "expected": [],
+      "commands": 6
     },
     {
       "case": "no_install_step",
@@ -30,19 +46,19 @@
         "missing_step",
         "missing_dependency"
       ],
-      "commands": 6
+      "commands": 8
     },
     {
       "case": "dep_missing_from_requirements",
       "ok": true,
-      "verdict": "works_with_gaps",
+      "verdict": "broken",
       "found": [
         "missing_dependency"
       ],
       "expected": [
         "missing_dependency"
       ],
-      "commands": 9
+      "commands": 6
     },
     {
       "case": "env_var_undocumented",
@@ -54,7 +70,7 @@
       "expected": [
         "missing_env_var"
       ],
-      "commands": 6
+      "commands": 7
     },
     {
       "case": "wrong_module_name",
@@ -66,10 +82,10 @@
       "expected": [
         "wrong_command"
       ],
-      "commands": 8
+      "commands": 7
     },
     {
-      "case": "usage_before_setup",
+      "case": "quickstart_wrong_order",
       "ok": true,
       "verdict": "works_with_gaps",
       "found": [
@@ -77,11 +93,10 @@
       ],
       "expected": [
         "wrong_order",
-        "missing_step",
         "missing_dependency",
-        "missing_env_var"
+        "missing_step"
       ],
-      "commands": 3
+      "commands": 7
     },
     {
       "case": "system_tool_unmentioned",
@@ -100,14 +115,14 @@
       "ok": true,
       "verdict": "works_with_gaps",
       "found": [
-        "wrong_command"
+        "missing_step"
       ],
       "expected": [
         "wrong_command",
         "missing_step",
         "other"
       ],
-      "commands": 7
+      "commands": 9
     },
     {
       "case": "two_gaps_dep_and_env",
@@ -121,7 +136,7 @@
         "missing_dependency",
         "missing_env_var"
       ],
-      "commands": 9
+      "commands": 8
     }
   ]
 }

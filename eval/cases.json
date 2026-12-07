@@ -8,52 +8,153 @@
     "name": "clean_venv",
     "note": "Still correct, but uses a virtualenv, so terminal state must carry over between commands.",
     "edits": [
-      {"file": "README.md", "find": "pip install -r requirements.txt", "replace": "python -m venv .venv\nsource .venv/bin/activate\npip install -r requirements.txt"}
+      {
+        "file": "README.md",
+        "find": "pip install -r requirements.txt",
+        "replace": "python -m venv .venv\nsource .venv/bin/activate\npip install -r requirements.txt"
+      }
+    ],
+    "expect": []
+  },
+  {
+    "name": "clean_alternatives",
+    "note": "Correct README that offers alternative install methods; only one should be used.",
+    "edits": [
+      {
+        "file": "README.md",
+        "find": "pip install -r requirements.txt\n",
+        "replace": "pip install -r requirements.txt   # or: conda install tabulate, or: pixi add tabulate\n"
+      }
+    ],
+    "expect": []
+  },
+  {
+    "name": "clean_placeholder",
+    "note": "Correct README whose extra example uses a placeholder file name.",
+    "edits": [
+      {
+        "file": "README.md",
+        "find": "This prints `450`.\n",
+        "replace": "This prints `450`.\n\nUse it on your own data the same way:\n\n```bash\npython -m csvsum path/to/your-sales.csv\n```\n"
+      }
     ],
     "expect": []
   },
   {
     "name": "no_install_step",
-    "edits": [{"file": "README.md", "find": "pip install -r requirements.txt\n", "replace": ""}],
-    "expect": ["missing_step", "missing_dependency"]
+    "edits": [
+      {
+        "file": "README.md",
+        "find": "pip install -r requirements.txt\n",
+        "replace": ""
+      }
+    ],
+    "expect": [
+      "missing_step",
+      "missing_dependency"
+    ]
   },
   {
     "name": "dep_missing_from_requirements",
-    "edits": [{"file": "requirements.txt", "find": "tabulate==0.9.0\n", "replace": "\n"}],
-    "expect": ["missing_dependency"]
+    "edits": [
+      {
+        "file": "requirements.txt",
+        "find": "tabulate==0.9.0\n",
+        "replace": "\n"
+      }
+    ],
+    "expect": [
+      "missing_dependency"
+    ]
   },
   {
     "name": "env_var_undocumented",
-    "edits": [{"file": "README.md", "find": "export CSVSUM_CURRENCY=USD\n", "replace": ""}],
-    "expect": ["missing_env_var"]
+    "edits": [
+      {
+        "file": "README.md",
+        "find": "export CSVSUM_CURRENCY=USD\n",
+        "replace": ""
+      }
+    ],
+    "expect": [
+      "missing_env_var"
+    ]
   },
   {
     "name": "wrong_module_name",
-    "edits": [{"file": "README.md", "find": "python -m csvsum data/sales.csv\n```\n\nYou should", "replace": "python -m csvsummary data/sales.csv\n```\n\nYou should"}],
-    "expect": ["wrong_command"]
+    "edits": [
+      {
+        "file": "README.md",
+        "find": "python -m csvsum data/sales.csv\n```\n\nYou should",
+        "replace": "python -m csvsummary data/sales.csv\n```\n\nYou should"
+      }
+    ],
+    "expect": [
+      "wrong_command"
+    ]
   },
   {
-    "name": "usage_before_setup",
-    "edits": [{"file": "README.md", "find": "## Setup\n\n```bash\napt-get update && apt-get install -y jq\npip install -r requirements.txt\nexport CSVSUM_CURRENCY=USD\n```\n\n## Usage\n\nPrint a table:\n\n```bash\npython -m csvsum data/sales.csv\n```", "replace": "## Usage\n\nPrint a table:\n\n```bash\npython -m csvsum data/sales.csv\n```\n\n## Setup\n\n```bash\napt-get update && apt-get install -y jq\npip install -r requirements.txt\nexport CSVSUM_CURRENCY=USD\n```"}],
-    "expect": ["wrong_order", "missing_step", "missing_dependency", "missing_env_var"]
+    "name": "quickstart_wrong_order",
+    "edits": [
+      {
+        "file": "README.md",
+        "find": "## Setup\n\n```bash\napt-get update && apt-get install -y jq\npip install -r requirements.txt\nexport CSVSUM_CURRENCY=USD\n```\n\n## Usage\n\nPrint a table:\n\n```bash\npython -m csvsum data/sales.csv\n```",
+        "replace": "## Quick start\n\n1. Run it:\n\n   ```bash\n   python -m csvsum data/sales.csv\n   ```\n\n2. Then install the dependencies:\n\n   ```bash\n   apt-get update && apt-get install -y jq\n   pip install -r requirements.txt\n   export CSVSUM_CURRENCY=USD\n   ```\n\n## More usage\n\nPrint a table:\n\n```bash\npython -m csvsum data/sales.csv\n```"
+      }
+    ],
+    "expect": [
+      "wrong_order",
+      "missing_dependency",
+      "missing_step"
+    ],
+    "note": "Numbered Quick Start runs the tool before installing its dependencies."
   },
   {
     "name": "system_tool_unmentioned",
-    "edits": [{"file": "README.md", "find": "apt-get update && apt-get install -y jq\n", "replace": ""}],
-    "expect": ["missing_system_tool"]
+    "edits": [
+      {
+        "file": "README.md",
+        "find": "apt-get update && apt-get install -y jq\n",
+        "replace": ""
+      }
+    ],
+    "expect": [
+      "missing_system_tool"
+    ]
   },
   {
     "name": "wrong_data_path",
-    "edits": [{"file": "README.md", "find": "python -m csvsum data/sales.csv\n```\n\nYou should", "replace": "python -m csvsum sales.csv\n```\n\nYou should"}],
-    "expect": ["wrong_command", "missing_step", "other"]
+    "edits": [
+      {
+        "file": "README.md",
+        "find": "python -m csvsum data/sales.csv\n```\n\nYou should",
+        "replace": "python -m csvsum sales.csv\n```\n\nYou should"
+      }
+    ],
+    "expect": [
+      "wrong_command",
+      "missing_step",
+      "other"
+    ]
   },
   {
     "name": "two_gaps_dep_and_env",
     "edits": [
-      {"file": "requirements.txt", "find": "tabulate==0.9.0\n", "replace": "\n"},
-      {"file": "README.md", "find": "export CSVSUM_CURRENCY=USD\n", "replace": ""}
+      {
+        "file": "requirements.txt",
+        "find": "tabulate==0.9.0\n",
+        "replace": "\n"
+      },
+      {
+        "file": "README.md",
+        "find": "export CSVSUM_CURRENCY=USD\n",
+        "replace": ""
+      }
     ],
-    "expect": ["missing_dependency", "missing_env_var"],
+    "expect": [
+      "missing_dependency",
+      "missing_env_var"
+    ],
     "expect_all": true
   }
 ]

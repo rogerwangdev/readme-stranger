@@ -68,3 +68,12 @@ def test_stage_target_drops_secrets_and_venv(tmp_path: Path):
     assert ".env" not in names and "sub/.env.local" not in names
     assert not any(n.startswith(".venv") for n in names)
     assert find_readme(staged).name == "README.md"
+
+
+def test_placeholder_detection():
+    from readme_stranger.agent import looks_like_placeholder
+    for cmd in ["python -m csvsum path/to/your-sales.csv", "tool <input-file>", "cat your_config.toml"]:
+        assert looks_like_placeholder(cmd), cmd
+    for cmd in ["pip install -r requirements.txt", "python -m csvsum data/sales.csv --json | jq '.total'",
+                "echo a > /tmp/out.txt", "cd bookmark.py"]:
+        assert not looks_like_placeholder(cmd), cmd

@@ -11,15 +11,17 @@ MAX_OUTPUT = 6000
 SKIP_NAMES = {".git", ".venv", "venv", "node_modules", "__pycache__", ".pytest_cache", ".mypy_cache"}
 
 # Each `run` is a fresh `docker exec`, but a stranger's terminal keeps its
-# directory and exported variables between commands (cd, source .venv/bin/activate,
-# export FOO=...). The wrapper restores and saves that state around each command.
+# directory, exported variables, aliases and shell functions between commands
+# (cd, source .venv/bin/activate, export FOO=..., source ~/.bashrc). The wrapper
+# restores and saves that state around each command.
 WRAPPER = r"""
+shopt -s expand_aliases
 cd "$(cat /tmp/.rs_cwd 2>/dev/null || echo /work)"
 [ -f /tmp/.rs_env ] && source /tmp/.rs_env
 eval "$1"
 rc=$?
 pwd > /tmp/.rs_cwd
-export -p | grep -v -E ' (PWD|OLDPWD|SHLVL)=' > /tmp/.rs_env
+{ export -p | grep -v -E ' (PWD|OLDPWD|SHLVL)='; alias -p; declare -f; } > /tmp/.rs_env
 exit $rc
 """
 

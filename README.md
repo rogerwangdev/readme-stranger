@@ -92,31 +92,29 @@ error lines) and a concrete fix:
 
 ## Does it work? The eval
 
-`eval/` has a tiny working project (`eval/fixture`) plus 10 cases in `eval/cases.json`.
-Eight cases break the README in a known way and two are correct READMEs that must come back clean.
+`eval/` has a tiny working project (`eval/fixture`) plus 12 cases in `eval/cases.json`.
+Eight cases break the README in a known way, and four are correct READMEs that must come back
+clean: one plain, one with a virtualenv, one offering alternative install methods, and one with
+a placeholder file name.
 
-Two full trials with `gpt-5.4-mini` (December 2026):
+Two full trials with the current prompt and `gpt-5.4-mini` (December 2026):
 
 | | Trial 1 | Trial 2 |
 |---|---|---|
 | Broken READMEs caught (right category) | 8/8 | 8/8 |
-| Correct READMEs passed with no false alarm | 2/2 | 2/2 |
+| Correct READMEs passed with no false alarm | 3/4 | 3/4 |
 
-A run used 8k–27k tokens.
-
-Earlier prompt versions failed in two instructive ways. In one, the agent quietly ran the
-"Setup" section before "Usage" when the README had them in the wrong order. In another, it
-flagged a hypothetical concern on a correct README. Both are now explicit rules in
-[`agent.py`](src/readme_stranger/agent.py): follow the document's order, and report only problems
-actually hit. Code also forces the verdict down from "works" whenever any workaround was needed.
+In both trials the one failure is `clean_placeholder`: the agent counts "create a sample file to
+stand in for `path/to/your-sales.csv`" as a workaround. A run uses roughly 8k–30k tokens.
 
 **On real repos:** we ran it on 8 small Python CLIs from GitHub and checked every finding by hand.
-It found **5 real README problems**, for example a `cd` into a folder the clone step never creates,
-and a documented command missing from the released package. It also raised **15 false alarms**,
-mostly from trying every alternative install method and from treating colour output as a
-mismatch. Details and every report: [eval/real-repos](eval/real-repos/README.md).
+The first version found **6 real README problems** but raised **15 false alarms**, for example
+trying every alternative install method and flagging terminal colour codes. Those patterns became
+new rules and eval cases. With the second version, false alarms dropped to **5**, but it also caught
+only **3** of the real problems. Every report, the before/after table and what still goes wrong:
+[eval/real-repos](eval/real-repos/README.md).
 
-Run it yourself (about 2 minutes, 5 cases in parallel):
+Run it yourself (a few minutes, cases run in parallel):
 
 ```bash
 git clone https://github.com/rogerwangdev/readme-stranger

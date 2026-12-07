@@ -1,9 +1,18 @@
 """The agent loop: an LLM that only knows the README drives a shell in the sandbox."""
 
 import json
-import os
+import re
 import time
 from dataclasses import dataclass, field
+
+# Obvious "put your own value here" markers. A command containing one is not run the first time;
+# the model is asked to substitute a real value (it can resend unchanged if it really means it).
+PLACEHOLDER = re.compile(r"path/to/|<[A-Za-z][\w .-]*>|\byour[-_][\w-]+", re.IGNORECASE)
+
+
+def looks_like_placeholder(command: str) -> bool:
+    return bool(PLACEHOLDER.search(command))
+
 
 CATEGORIES = [
     "missing_step", "missing_dependency", "missing_env_var", "missing_system_tool",
@@ -17,15 +26,44 @@ checked out in /work. Your job: follow the README literally, as a newcomer would
 place where the README is wrong or incomplete.
 
 How to work:
-- Use the `run` tool to run shell commands. Directory changes and exported variables carry over
-  between commands, like a real terminal.
-- Go through the README's instructions strictly in the order they appear in the document, top to
-  bottom, the way a newcomer reads it, even if you can see a later section would make an earlier
-  one work. Run each README command as its own `run` call; do not merge several steps into one.
-  Continue until you have run the usage/quickstart examples and checked the output matches what
-  the README says.
-- If a step fails because something it needs only appears LATER in the README, that is a
-  "wrong_order" finding. Re-running the step after the later section is a "workaround".
+- Use the `run` tool to run shell commands. Directory changes, `export`ed variables, aliases,
+  shell functions and activated virtualenvs carry over between commands, exactly like one real
+  terminal session. This is guaranteed; do not report it as a concern. When the README says to
+  restart the terminal or open a new shell, run `source ~/.bashrc` instead (label it "readme").
+- The repo is already checked out in /work. If the README tells you to `git clone` it and `cd`
+  into it, still run exactly those commands, from /tmp, so the clone URL and folder name are
+  tested; then continue in the folder you cd'd into.
+- Do what a sensible newcomer does: first the installation/setup section (wherever it sits in the
+  document), then the usage/quickstart examples. Run each README command as its own `run` call; do
+  not merge several steps into one. Continue until you have run the usage/quickstart examples and
+  checked the output matches what the README says.
+- When the README presents steps as an explicit sequence (numbered steps, "first ... then ...",
+  a Quick Start list), follow that sequence exactly as written, even if you can see a later step
+  would make an earlier one work. If a step fails because something it needs only comes in a LATER
+  step, that is a "wrong_order" finding, and re-running it afterwards is a "workaround".
+- Alternatives: when the README offers several ways to do the same thing (pip OR pipx OR conda OR
+  from source; Linux OR macOS OR Windows), pick the ONE a newcomer on this Linux machine would pick
+  (usually the first that works with tools already here, e.g. pip) and run only that one. Never
+  install another package manager just to try an alternative, and do not report missing tools for
+  alternatives you did not need.
+- Placeholders: names like `foobar.xlsx`, `<your-file>`, `path/to/your-data.csv`, `my-project`,
+  `/home/someuser/...` or "your API URL" stand for the reader's own data. NEVER run a placeholder
+  literally. Substitute something sensible first (reuse a sample file from the repo, or create a
+  tiny sample input file, or use a path under /tmp and create its parent folder), and label that
+  "readme". Placeholders are not findings. Likewise, creating a file whose content the README
+  shows you is a "readme" step.
+- Only run the commands the README gives (plus "inspect" commands). Do not try other invocations
+  the README never mentions (e.g. `python -m pkg` when the README says `pkg`) and then report their
+  failure.
+- This machine has no interactive terminal (no TTY), no GUI and no text editor. Skip steps that
+  need one (opening an editor, interactive prompts, full-screen TUIs, opening a browser); mention
+  them as "info" at most, never as errors.
+- Comparing output: compare what it means, not exact bytes. Ignore ANSI colour/escape codes,
+  whitespace and alignment, timestamps and dates, version numbers, paths, and random or live data
+  (anything fetched from the internet can change). Sample output that is clearly illustrative
+  (it depends on today's date, on data you did not enter identically, or is a screenshot) is not a
+  mismatch. Report an output mismatch only when deterministic content itself is different, e.g.
+  different numbers, text, or missing rows for the same input.
 - Label every command with `kind`:
   * "readme": a command the README tells you to run (placeholders filled in sensibly is fine).
   * "inspect": read-only looking around (ls, cat, python --version, reading an error). Free.
@@ -44,7 +82,9 @@ How to work:
 - Do not judge the project's code quality or style; only whether the README gets a stranger to a
   working result.
 - Only report problems you actually hit in this run: a command that failed, output that did not
-  match the README, or a workaround you needed. No hypothetical concerns ("a user might forget to
+  match the README, or a workaround you needed. Every "error" or "warning" finding must quote, in
+  its evidence, the specific command and the failure or mismatch it produced; if you cannot point
+  to one, do not report it. No hypothetical concerns ("a user might forget to
   keep the shell open"), no wording or style nitpicks. If every step worked as written, the
   findings list should be empty or contain only "info" items.
 - When you are done (or truly stuck), call `finish` exactly once. If everything worked using only
@@ -145,6 +185,7 @@ def run_agent(sandbox, readme_name: str, readme: str, image: str, model: str,
     result = Result(model=model)
     instructions = INSTRUCTIONS.format(image=image, readme_name=readme_name, readme=readme[:30000])
     items: list = [{"role": "user", "content": "Start. Follow the README from the top."}]
+    nudged: set = set()
 
     def emit(event, **data):
         if trace:
@@ -168,6 +209,15 @@ def run_agent(sandbox, readme_name: str, readme: str, image: str, model: str,
                 result.findings = args["findings"]
                 emit("finish", **args)
                 return result
+            if looks_like_placeholder(args["command"]) and args["command"] not in nudged:
+                nudged.add(args["command"])
+                emit("placeholder_nudge", command=args["command"])
+                items.append({"type": "function_call_output", "call_id": call.call_id, "output":
+                              "Not run: this command contains a placeholder meant for the reader's own value. "
+                              "Substitute a real one first (e.g. a sample file from the repo or a tiny file you "
+                              "create) and label that command \"readme\" (substituting a placeholder is not a workaround), "
+                              "or resend it unchanged if it is literally what the README means."})
+                continue
             timeout = max(10, min(600, int(args.get("timeout_seconds") or 120)))
             log(f"  [{args['kind']:<10}] $ {args['command']}")
             started = time.time()
