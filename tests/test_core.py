@@ -101,3 +101,14 @@ def test_gaps_with_only_info_findings_is_works():
 def test_gaps_with_warning_stays_gaps():
     r = Result(verdict="works_with_gaps", findings=[finding("warning", "other")], steps=[step()])
     assert final_verdict(r) == "works_with_gaps"
+
+
+def test_stage_target_keeps_git_for_local_repo(tmp_path: Path):
+    import subprocess
+    src = tmp_path / "proj"
+    src.mkdir()
+    (src / "README.md").write_text("# hi")
+    subprocess.run(["git", "init", "-q", str(src)], check=True)
+    staged = stage_target(str(src))
+    assert (staged / ".git").is_dir() and (staged / "README.md").is_file()
+    remove_tree(staged.parent)

@@ -28,6 +28,26 @@ exit $rc
 """
 
 
+# Make the container behave like an ordinary machine for README commands:
+# - apt never stops to ask "Do you want to continue? [Y/n]" (there is no TTY to answer),
+#   and its package lists are already downloaded, as on any machine in use;
+# - `sudo` works (we are root, and most images do not ship sudo).
+MACHINE_SETUP = r"""
+if command -v apt-get >/dev/null 2>&1; then
+  echo 'APT::Get::Assume-Yes "true";' > /etc/apt/apt.conf.d/90readme-stranger
+  apt-get update -qq >/dev/null 2>&1 || true
+fi
+command -v sudo >/dev/null 2>&1 && exit 0
+cat > /usr/local/bin/sudo <<'EOF'
+#!/bin/sh
+# readme-stranger shim: already root, so drop sudo's options and run the command.
+while [ $# -gt 0 ]; do case "$1" in -*) shift ;; *) break ;; esac; done
+exec "$@"
+EOF
+chmod +x /usr/local/bin/sudo
+"""
+
+
 def truncate(text: str, limit: int = MAX_OUTPUT) -> str:
     if len(text) <= limit:
         return text
@@ -58,10 +78,12 @@ def _is_secret_file(name: str) -> bool:
 def stage_target(target: str) -> Path:
     """Copy the target repo into a temp dir, without secrets or local build junk.
 
-    A URL is shallow-cloned. A local git repo is copied as tracked + untracked,
-    non-ignored files (so uncommitted README edits are tested, but gitignored
-    build output a stranger would not have is left behind). A plain folder is
-    copied minus virtualenvs and caches. .env files never leave the host.
+    A URL is shallow-cloned, keeping .git like a stranger's clone would (some
+    builds read their version from git). A local git repo is copied as tracked +
+    untracked, non-ignored files plus .git (so uncommitted README edits are
+    tested, but gitignored build output a stranger would not have is left
+    behind). A plain folder is copied minus virtualenvs and caches. .env files
+    never leave the host.
     """
     dest = Path(tempfile.mkdtemp(prefix="readme-stranger-")) / "repo"
     if "://" in target or target.startswith("git@"):
@@ -70,7 +92,6 @@ def stage_target(target: str) -> Path:
         if clone.returncode != 0:
             remove_tree(dest.parent)
             raise RuntimeError(f"git clone failed: {clone.stderr.strip() or 'unknown error'}")
-        remove_tree(dest / ".git")
     else:
         src = Path(target).resolve()
         if not src.is_dir():
@@ -86,6 +107,7 @@ def stage_target(target: str) -> Path:
                     (dest / rel).parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(src / rel, dest / rel)
             dest.mkdir(parents=True, exist_ok=True)
+            shutil.copytree(src / ".git", dest / ".git")
         else:
             shutil.copytree(src, dest, ignore=lambda _d, names: [n for n in names if n in SKIP_NAMES])
     for root, _dirs, files in os.walk(dest):
@@ -116,12 +138,14 @@ class Sandbox:
             raise RuntimeError(f"Docker could not start image {self.image!r}: {started.stderr.strip()}")
         if subprocess.run(["docker", "exec", self.name, "bash", "-c", "true"], capture_output=True).returncode != 0:
             raise RuntimeError(f"image {self.image!r} has no bash; pick an image that does (e.g. a Debian/Ubuntu based one)")
+        subprocess.run(["docker", "exec", "-e", "DEBIAN_FRONTEND=noninteractive", self.name, "sh", "-c", MACHINE_SETUP],
+                       check=True, capture_output=True)
         subprocess.run(["docker", "cp", f"{repo}{os.sep}.", f"{self.name}:/work"], check=True, capture_output=True)
 
     def run(self, command: str, timeout: int = 120) -> tuple[int, str]:
         try:
             proc = subprocess.run(
-                ["docker", "exec", self.name, "bash", "-lc", WRAPPER, "bash", command],
+                ["docker", "exec", "-e", "DEBIAN_FRONTEND=noninteractive", self.name, "bash", "-lc", WRAPPER, "bash", command],
                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=timeout,
             )
         except subprocess.TimeoutExpired as exc:
