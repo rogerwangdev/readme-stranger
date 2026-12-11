@@ -102,6 +102,7 @@ Also checked:
 | Built wheel, fresh Python 3.11 venv, run on hugovk/norwegianblue from an unrelated folder | works, exit 0 |
 | Same, run on sashacmc/photo-importer with `gpt-5.5` (uses `sudo apt install`) | found the missing "start the server" step again |
 | `pip install readme-stranger` from PyPI in a fresh venv, 0.1.0 | installs, `--version` correct, clear message without a key |
+| `readme-stranger==0.1.1` installed from PyPI in a fresh Python 3.11 venv, full run on `eval/fixture` with `gpt-5.5` (Dec 11) | works, exit 0, 6 commands, $0.05; no container or temp folder left |
 | Node project in a `node:22` image ([wikit](eval/other-runs/KorySchneider_wikit-node22.md)) | works; a browser flag reported as info |
 | The tool on [its own README](eval/other-runs/readme-stranger-own-readme.md), before release | failed at `pip install readme-stranger` (not published yet) and showed we never said how to install uv; both fixed |
 
