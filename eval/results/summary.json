@@ -9,7 +9,7 @@
       "verdict": "works",
       "found": [],
       "expected": [],
-      "commands": 5
+      "commands": 6
     },
     {
       "case": "clean_venv",
@@ -17,7 +17,7 @@
       "verdict": "works",
       "found": [],
       "expected": [],
-      "commands": 7
+      "commands": 8
     },
     {
       "case": "clean_alternatives",
@@ -25,7 +25,7 @@
       "verdict": "works",
       "found": [],
       "expected": [],
-      "commands": 6
+      "commands": 5
     },
     {
       "case": "clean_placeholder",
@@ -58,7 +58,7 @@
       "expected": [
         "missing_dependency"
       ],
-      "commands": 9
+      "commands": 8
     },
     {
       "case": "env_var_undocumented",
@@ -82,7 +82,7 @@
       "expected": [
         "wrong_command"
       ],
-      "commands": 7
+      "commands": 8
     },
     {
       "case": "quickstart_wrong_order",
@@ -96,7 +96,7 @@
         "missing_dependency",
         "missing_step"
       ],
-      "commands": 7
+      "commands": 6
     },
     {
       "case": "system_tool_unmentioned",
@@ -108,7 +108,7 @@
       "expected": [
         "missing_system_tool"
       ],
-      "commands": 7
+      "commands": 6
     },
     {
       "case": "wrong_data_path",
@@ -122,7 +122,7 @@
         "missing_step",
         "other"
       ],
-      "commands": 7
+      "commands": 6
     },
     {
       "case": "two_gaps_dep_and_env",

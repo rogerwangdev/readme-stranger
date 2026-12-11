@@ -101,7 +101,7 @@ Eight cases break the README in a known way, and four are correct READMEs that m
 clean: one plain, one with a virtualenv, one offering alternative install methods, and one with
 a placeholder file name.
 
-**Synthetic eval, version 0.1.0, default model `gpt-5.5` (one trial, December 2026):**
+**Synthetic eval, version 0.1.1, default model `gpt-5.5` (one trial, December 2026):**
 8/8 broken READMEs caught with the right category, and 4/4 correct READMEs passed with no false
 alarm. The earlier prompt with `gpt-5.4-mini` scored 8/8 and 3/4 in two trials. These cases are
 small and were written by us, so treat them as a regression check, not proof.

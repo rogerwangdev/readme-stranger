@@ -69,4 +69,5 @@ cost $3.00 in total.
 - In the csv2ofx run the model called `finish` on its last allowed turn, so the review was
   skipped. That is fixed (two turns are now reserved for the review) and covered by a unit test,
   but not re-run against the model.
-- The 12-case synthetic eval was not re-run with these changes.
+- The 12-case synthetic eval was re-run afterwards on 0.1.1: 8/8 broken READMEs caught and 4/4
+  correct ones passed. The review pass ran on all 8 broken cases and kept every finding.

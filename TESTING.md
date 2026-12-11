@@ -9,7 +9,7 @@ Short version:
 | | Result |
 |---|---|
 | Unit tests | 18 pass, no Docker or API key needed |
-| Synthetic eval, `gpt-5.5` | 8/8 broken READMEs caught, 4/4 correct READMEs passed (one trial, version 0.1.0) |
+| Synthetic eval, `gpt-5.5` | 8/8 broken READMEs caught, 4/4 correct READMEs passed (one trial each on 0.1.0 and 0.1.1) |
 | Real repos tested | 20 different repos, 47 run reports kept in this repo |
 | Real README problems found and confirmed by hand | 6 in round 1, 6 in round 3, 6 in round 4 (1 of those repeats round 3) |
 | False alarms, `gpt-5.5` | 5 of 22 findings in round 3; 1 of 9 in round 4 |
@@ -34,11 +34,13 @@ right category and each correct one passes with no error or warning.
 | Third prompt | gpt-5.4-mini | 8/8, 8/8 | 3/4, 3/4 | [1](eval/trials/2026-12-prompt-v3-gpt-5.4-mini-trial1.json), [2](eval/trials/2026-12-prompt-v3-gpt-5.4-mini-trial2.json) |
 | 0.1.0 | gpt-5.4-mini | 8/8 | 4/4 | not kept |
 | 0.1.0 | gpt-5.5 | 8/8 | 4/4 | [trial](eval/trials/2026-12-10-gpt-5.5-trial1.json) |
+| 0.1.1 (review pass) | gpt-5.5 | 8/8 | 4/4 | [trial](eval/trials/2026-12-11-v0.1.1-gpt-5.5-trial1.json) |
 
 The one repeated failure in the middle rows is `clean_placeholder`: the model counted "create a
 sample file to stand in for `path/to/your-sales.csv`" as a workaround.
 
-**Not done:** the eval has not been re-run on 0.1.1 (the review pass).
+In the 0.1.1 trial the review pass ran on all 8 broken cases and kept every finding unchanged,
+so it did not delete real problems here. The 4 correct cases had nothing to review.
 
 These cases are small and we wrote them ourselves. They are a regression check, not evidence that
 the tool works on real projects. That is what the next four rounds are for.
