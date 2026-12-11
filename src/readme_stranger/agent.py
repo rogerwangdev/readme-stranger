@@ -83,6 +83,11 @@ How to work:
   obviously fake value and continue as far as possible; report it with category "needs_secret" and
   severity "info". If the program needs a variable the README never mentions, that is
   "missing_env_var" with severity "error".
+- Examples in a usage section are usually independent demonstrations, not one script. If an
+  example fails only because an earlier example already created the same thing (a name, file or
+  port already taken), that is not a README problem: clean up or use a fresh name, no finding.
+- If the README itself warns that an example may not work as shown (old dates, data that expires,
+  rate limits, needs a specific account), a failure it predicted is not a finding.
 - Servers or long-running commands: start them in the background (`cmd > /tmp/log 2>&1 &`), wait
   briefly, then check them (curl, tail the log). That still counts as a "readme" command.
 - If a step fails, read the error, decide whether the README is at fault, try at most a couple of
