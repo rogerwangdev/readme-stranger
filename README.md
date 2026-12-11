@@ -114,7 +114,7 @@ new rules and eval cases. With the second version, false alarms dropped to **5**
 only **3** of the real problems. Every report, the before/after table and what still goes wrong:
 [eval/real-repos](eval/real-repos/README.md).
 
-Run it yourself (a few minutes, cases run in parallel):
+Run it yourself (a few minutes, cases run in parallel). This needs [uv](https://docs.astral.sh/uv/getting-started/installation/) as well as Docker:
 
 ```bash
 git clone https://github.com/rogerwangdev/readme-stranger
@@ -136,6 +136,8 @@ uv run python eval/run_eval.py
   willing to clone and run yourself.
 
 ## Development
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/) first, then:
 
 ```bash
 uv sync
