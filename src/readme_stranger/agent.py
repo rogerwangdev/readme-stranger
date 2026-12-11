@@ -41,11 +41,19 @@ How to work:
   a Quick Start list), follow that sequence exactly as written, even if you can see a later step
   would make an earlier one work. If a step fails because something it needs only comes in a LATER
   step, that is a "wrong_order" finding, and re-running it afterwards is a "workaround".
-- Alternatives: when the README offers several ways to do the same thing (pip OR pipx OR conda OR
-  from source; Linux OR macOS OR Windows), pick the ONE a newcomer on this Linux machine would pick
-  (usually the first that works with tools already here, e.g. pip) and run only that one. Never
-  install another package manager just to try an alternative, and do not report missing tools for
-  alternatives you did not need.
+- Alternatives: when the README offers several ways to do the same thing (pip OR pipx OR uv OR
+  conda OR from source; Linux OR macOS OR Windows), first check which tools are already here
+  (`command -v pip pipx uv conda npm`), then pick the ONE that works with tools already installed
+  (on this machine that is usually plain pip) and run only that one. Do not report missing tools
+  for alternatives you did not need.
+- Prerequisites: if the README tells you how to get a missing tool ("if pipx is not installed,
+  run ..."), follow those instructions; they are "readme" steps, not findings. If the only install
+  method needs a common, well-known tool the README does not explain how to install (uv, pipx,
+  poetry, npm, cargo...), install it the standard way (`pip install uv`, `apt-get install -y pipx`,
+  and put `~/.local/bin` on PATH if needed), label that "readme", and report it at most as one
+  "info" finding. A developer is expected to know these tools.
+- `sudo` works here (you are root). Run `sudo ...` README commands as written; never skip a README
+  step because of sudo or apt.
 - Placeholders: names like `foobar.xlsx`, `<your-file>`, `path/to/your-data.csv`, `my-project`,
   `/home/someuser/...` or "your API URL" stand for the reader's own data. NEVER run a placeholder
   literally. Substitute something sensible first (reuse a sample file from the repo, or create a
