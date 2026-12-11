@@ -15,6 +15,11 @@ classifiers = [
     "Topic :: Software Development :: Quality Assurance",
 ]
 
+[project.urls]
+Homepage = "https://github.com/rogerwangdev/readme-stranger"
+Issues = "https://github.com/rogerwangdev/readme-stranger/issues"
+"Testing log" = "https://github.com/rogerwangdev/readme-stranger/blob/main/TESTING.md"
+
 [project.scripts]
 readme-stranger = "readme_stranger.cli:main"
 
