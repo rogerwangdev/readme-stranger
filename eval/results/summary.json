@@ -1,7 +1,7 @@
 {
-  "model": "gpt-5.4-mini",
+  "model": "gpt-5.5",
   "broken_caught": "8/8",
-  "clean_passed": "3/4",
+  "clean_passed": "4/4",
   "rows": [
     {
       "case": "clean",
@@ -9,7 +9,7 @@
       "verdict": "works",
       "found": [],
       "expected": [],
-      "commands": 6
+      "commands": 5
     },
     {
       "case": "clean_venv",
@@ -17,7 +17,7 @@
       "verdict": "works",
       "found": [],
       "expected": [],
-      "commands": 9
+      "commands": 7
     },
     {
       "case": "clean_alternatives",
@@ -29,11 +29,11 @@
     },
     {
       "case": "clean_placeholder",
-      "ok": false,
-      "verdict": "works_with_gaps",
+      "ok": true,
+      "verdict": "works",
       "found": [],
       "expected": [],
-      "commands": 6
+      "commands": 9
     },
     {
       "case": "no_install_step",
@@ -51,14 +51,14 @@
     {
       "case": "dep_missing_from_requirements",
       "ok": true,
-      "verdict": "broken",
+      "verdict": "works_with_gaps",
       "found": [
         "missing_dependency"
       ],
       "expected": [
         "missing_dependency"
       ],
-      "commands": 6
+      "commands": 9
     },
     {
       "case": "env_var_undocumented",
@@ -70,7 +70,7 @@
       "expected": [
         "missing_env_var"
       ],
-      "commands": 7
+      "commands": 8
     },
     {
       "case": "wrong_module_name",
@@ -108,21 +108,21 @@
       "expected": [
         "missing_system_tool"
       ],
-      "commands": 5
+      "commands": 7
     },
     {
       "case": "wrong_data_path",
       "ok": true,
       "verdict": "works_with_gaps",
       "found": [
-        "missing_step"
+        "wrong_command"
       ],
       "expected": [
         "wrong_command",
         "missing_step",
         "other"
       ],
-      "commands": 9
+      "commands": 7
     },
     {
       "case": "two_gaps_dep_and_env",
@@ -136,7 +136,7 @@
         "missing_dependency",
         "missing_env_var"
       ],
-      "commands": 8
+      "commands": 10
     }
   ]
 }
