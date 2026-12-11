@@ -167,13 +167,20 @@ class Result:
 
 
 def final_verdict(result: Result) -> str:
-    """The model's verdict, but never 'works' if it needed workarounds or reported errors."""
+    """The model's verdict, checked against the evidence.
+
+    Never 'works' if it needed workarounds or reported errors; and 'works_with_gaps'
+    with only 'info' findings and no workarounds is really 'works'.
+    """
     if result.verdict == "incomplete":
         return "incomplete"
     has_errors = any(f.get("severity") == "error" for f in result.findings)
+    has_gaps = any(f.get("severity") in ("error", "warning") for f in result.findings)
     has_workarounds = any(s.kind == "workaround" for s in result.steps)
     if result.verdict == "works" and (has_errors or has_workarounds):
         return "works_with_gaps"
+    if result.verdict == "works_with_gaps" and not has_gaps and not has_workarounds:
+        return "works"
     return result.verdict
 
 

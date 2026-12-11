@@ -91,3 +91,13 @@ def test_remove_tree_deletes_read_only_files(tmp_path: Path):
     os.chmod(f, stat.S_IREAD)
     remove_tree(tmp_path / "repo")
     assert not (tmp_path / "repo").exists()
+
+
+def test_gaps_with_only_info_findings_is_works():
+    r = Result(verdict="works_with_gaps", findings=[finding("info", "other")], steps=[step()])
+    assert final_verdict(r) == "works"
+
+
+def test_gaps_with_warning_stays_gaps():
+    r = Result(verdict="works_with_gaps", findings=[finding("warning", "other")], steps=[step()])
+    assert final_verdict(r) == "works_with_gaps"
