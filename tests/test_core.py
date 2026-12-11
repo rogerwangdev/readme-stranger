@@ -112,3 +112,75 @@ def test_stage_target_keeps_git_for_local_repo(tmp_path: Path):
     staged = stage_target(str(src))
     assert (staged / ".git").is_dir() and (staged / "README.md").is_file()
     remove_tree(staged.parent)
+
+
+class FakeClient:
+    """Stands in for the OpenAI client: replays scripted `finish`/`run` calls."""
+
+    def __init__(self, turns):
+        from types import SimpleNamespace as NS
+        import json
+
+        self.inputs = []
+        self._turns = [
+            NS(usage=None, output=[
+                NS(type="function_call", name=name, call_id=f"c{n}-{i}", arguments=json.dumps(args),
+                   model_dump=lambda **_kw: {})
+                for i, (name, args) in enumerate(turn)])
+            for n, turn in enumerate(turns)]
+        self.responses = NS(create=self._create)
+
+    def _create(self, **kwargs):
+        from types import SimpleNamespace as NS
+
+        self.inputs.append(list(kwargs["input"]))
+        if len(self.inputs) > len(self._turns):
+            return NS(usage=None, output=[])
+        return self._turns[len(self.inputs) - 1]
+
+
+def finish_args(findings, verdict="works_with_gaps"):
+    return {"verdict": verdict, "summary": "s", "findings": findings}
+
+
+def run_fake(turns):
+    from readme_stranger.agent import run_agent
+
+    client = FakeClient(turns)
+    result = run_agent(None, "README.md", "# hi", "img", "m", max_steps=len(turns), log=lambda _m: None, client=client)
+    return result, client
+
+
+def test_findings_are_reviewed_once_and_the_second_answer_wins():
+    from readme_stranger.agent import REVIEW
+
+    result, client = run_fake([[("finish", finish_args([finding("error")]))],
+                               [("finish", finish_args([finding("info")]))]])
+    assert [f["severity"] for f in result.findings] == ["info"]
+    assert final_verdict(result) == "works"
+    assert any(item.get("output") == REVIEW for item in client.inputs[1])
+
+
+def test_review_is_asked_only_once():
+    result, client = run_fake([[("finish", finish_args([finding("error")]))],
+                               [("finish", finish_args([finding("warning")]))]])
+    assert len(client.inputs) == 2 and result.findings[0]["severity"] == "warning"
+
+
+def test_no_review_when_there_is_nothing_to_review():
+    result, client = run_fake([[("finish", finish_args([finding("info")], "works"))]])
+    assert len(client.inputs) == 1 and result.verdict == "works"
+
+
+def test_first_findings_are_kept_if_the_review_never_finishes():
+    result, _client = run_fake([[("finish", finish_args([finding("error")]))]])
+    assert result.verdict == "works_with_gaps" and result.findings[0]["severity"] == "error"
+
+
+def test_finish_on_the_last_turn_is_still_reviewed():
+    from readme_stranger.agent import run_agent
+
+    client = FakeClient([[("finish", finish_args([finding("error")]))],
+                         [("finish", finish_args([]))]])
+    result = run_agent(None, "README.md", "# hi", "img", "m", max_steps=1, log=lambda _m: None, client=client)
+    assert result.findings == []

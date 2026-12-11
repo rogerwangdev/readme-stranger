@@ -109,6 +109,27 @@ README ({readme_name}):
 </readme>
 """
 
+# Sent back once when the first `finish` has error/warning findings, so the model
+# re-checks them against the evidence before the report goes out.
+REVIEW = """\
+Before this report goes to the README author, check each "error" and "warning" finding once more.
+Keep it only if the README author, reading the evidence, would agree their README is at fault.
+Drop it, or lower it to "info", when:
+- it failed only because you ran independent examples one after another (a name, file or port
+  already taken by an earlier example);
+- it needs something this sandbox lacks by design: a real terminal (TTY) or full-screen UI, a GUI
+  or browser, real secrets or accounts;
+- the README itself already warns about it (old example dates, data that expires, rate limits);
+- it compares output that is illustrative, live or date-dependent;
+- you cannot quote the exact command and the error or mismatch that shows it.
+Do not add new findings and do not run more commands. Call `finish` again with the final verdict,
+summary and findings."""
+
+
+def needs_review(findings: list) -> bool:
+    return any(f.get("severity") in ("error", "warning") for f in findings)
+
+
 TOOLS = [
     {
         "type": "function",
@@ -197,22 +218,32 @@ def final_verdict(result: Result) -> str:
     return result.verdict
 
 
-def run_agent(sandbox, readme_name: str, readme: str, image: str, model: str,
-              max_steps: int = 40, trace=None, log=print) -> Result:
-    from openai import OpenAI
+def _finished(result: Result, args: dict) -> Result:
+    result.verdict = args["verdict"]
+    result.summary = args["summary"]
+    result.findings = args["findings"]
+    return result
 
-    client = OpenAI(timeout=180)
+
+def run_agent(sandbox, readme_name: str, readme: str, image: str, model: str,
+              max_steps: int = 40, trace=None, log=print, client=None) -> Result:
+    if client is None:
+        from openai import OpenAI
+
+        client = OpenAI(timeout=180)
     result = Result(model=model)
     instructions = INSTRUCTIONS.format(image=image, readme_name=readme_name, readme=readme[:30000])
     items: list = [{"role": "user", "content": "Start. Follow the README from the top."}]
     nudged: set = set()
+    first_finish = None  # the findings before review, kept in case the review never comes back
 
     def emit(event, **data):
         if trace:
             trace.write(json.dumps({"type": event, "t": time.time(), **data}, default=str) + "\n")
             trace.flush()
 
-    for turn in range(max_steps):
+    # Two turns beyond max_steps are kept for the review, so a `finish` on the last turn still gets one.
+    for turn in range(max_steps + 2):
         response = client.responses.create(model=model, instructions=instructions, input=items, tools=TOOLS)
         emit("model_response", turn=turn, output=[o.model_dump() for o in response.output],
              usage=response.usage.model_dump() if response.usage else None)
@@ -221,14 +252,19 @@ def run_agent(sandbox, readme_name: str, readme: str, image: str, model: str,
         if not calls:
             items.append({"role": "user", "content": "Keep going with tool calls, or call `finish` if you are done."})
             continue
-        for call in calls:
+        for i, call in enumerate(calls):
             args = json.loads(call.arguments)
             if call.name == "finish":
-                result.verdict = args["verdict"]
-                result.summary = args["summary"]
-                result.findings = args["findings"]
-                emit("finish", **args)
-                return result
+                emit("finish", reviewed=first_finish is not None, **args)
+                if first_finish is None and needs_review(args["findings"]):
+                    first_finish = args
+                    log("  reviewing findings...")
+                    items.append({"type": "function_call_output", "call_id": call.call_id, "output": REVIEW})
+                    for other in calls[i + 1:]:
+                        items.append({"type": "function_call_output", "call_id": other.call_id,
+                                      "output": "Not run: review your findings first."})
+                    break
+                return _finished(result, args)
             if looks_like_placeholder(args["command"]) and args["command"] not in nudged:
                 nudged.add(args["command"])
                 emit("placeholder_nudge", command=args["command"])
@@ -251,5 +287,7 @@ def run_agent(sandbox, readme_name: str, readme: str, image: str, model: str,
             })
         if turn == max_steps - 2:
             items.append({"role": "user", "content": "You are almost out of steps. Call `finish` now."})
+    if first_finish is not None:
+        return _finished(result, first_finish)
     result.summary = f"Stopped after {max_steps} model turns without finishing."
     return result
