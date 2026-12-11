@@ -27,7 +27,7 @@ def main(argv=None) -> int:
     )
     parser.add_argument("target", help="git URL or local path of the repo to test")
     parser.add_argument("--image", default="python:3.12-bookworm", help="Docker image for the clean machine (default: %(default)s)")
-    parser.add_argument("--model", default=os.getenv("READMESTRANGER_MODEL", "gpt-5.4-mini"), help="OpenAI model (default: %(default)s)")
+    parser.add_argument("--model", default=os.getenv("READMESTRANGER_MODEL", "gpt-5.5"), help="OpenAI model (default: %(default)s)")
     parser.add_argument("--max-steps", type=int, default=40, help="max model turns (default: %(default)s)")
     parser.add_argument("--out", default="readme-stranger-report", help="folder for report.md and trace.jsonl (default: %(default)s)")
     parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")

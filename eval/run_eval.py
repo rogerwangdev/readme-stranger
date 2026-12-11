@@ -55,7 +55,7 @@ def run_case(case, args):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--model", default="gpt-5.4-mini")
+    parser.add_argument("--model", default="gpt-5.5")
     parser.add_argument("--image", default="python:3.12-bookworm")
     parser.add_argument("--max-steps", type=int, default=40)
     parser.add_argument("--only", action="append", help="run only this case (repeatable)")
