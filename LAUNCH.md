@@ -1,0 +1,30 @@
+# Launch and feedback
+
+## Where it was announced
+
+| Date | Where | Link |
+|---|---|---|
+| 2026-12-11 | A Discord server of friends who write code | [message](https://discord.com/channels/1433999966870704141/1433999967575343169/1580819721085788262) |
+
+The server is private, so the message link only opens for members. An invite link is available
+on request.
+
+The post said what the tool does, how to install it (`pipx install readme-stranger`), what a run
+costs, and asked people to run it on one of their own repos and report what it got right or wrong.
+
+## Where to get it
+
+- PyPI: <https://pypi.org/project/readme-stranger/>
+- Source: <https://github.com/rogerwangdev/readme-stranger>
+
+## Feedback received
+
+None yet.
+
+When feedback arrives it will be listed here with what changed because of it. Until then, the
+changes between versions came from our own testing, which is recorded in [TESTING.md](TESTING.md):
+
+| Version | What changed | Why |
+|---|---|---|
+| 0.1.0 | First release | |
+| 0.1.1 | Two prompt rules and a review step for findings | 5 of 22 findings in our own check were false alarms |

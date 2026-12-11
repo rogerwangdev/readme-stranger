@@ -20,6 +20,7 @@ readme-stranger https://github.com/you/your-project
 | **Install from** | [PyPI: readme-stranger](https://pypi.org/project/readme-stranger/) |
 | **Source and issues** | [github.com/rogerwangdev/readme-stranger](https://github.com/rogerwangdev/readme-stranger) |
 | **Every test we ran** | [TESTING.md](https://github.com/rogerwangdev/readme-stranger/blob/main/TESTING.md) |
+| **Launch and feedback** | [LAUNCH.md](https://github.com/rogerwangdev/readme-stranger/blob/main/LAUNCH.md) |
 | **License** | MIT |
 
 ## What a run looks like
