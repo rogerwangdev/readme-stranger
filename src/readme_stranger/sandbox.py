@@ -65,11 +65,16 @@ def stage_target(target: str) -> Path:
     """
     dest = Path(tempfile.mkdtemp(prefix="readme-stranger-")) / "repo"
     if "://" in target or target.startswith("git@"):
-        subprocess.run(["git", "clone", "--depth", "1", "--quiet", target, str(dest)], check=True)
+        clone = subprocess.run(["git", "clone", "--depth", "1", "--quiet", target, str(dest)],
+                               capture_output=True, text=True)
+        if clone.returncode != 0:
+            remove_tree(dest.parent)
+            raise RuntimeError(f"git clone failed: {clone.stderr.strip() or 'unknown error'}")
         remove_tree(dest / ".git")
     else:
         src = Path(target).resolve()
         if not src.is_dir():
+            remove_tree(dest.parent)
             raise FileNotFoundError(f"not a directory: {target}")
         listing = subprocess.run(
             ["git", "-C", str(src), "ls-files", "-co", "--exclude-standard", "-z"],
@@ -103,10 +108,14 @@ class Sandbox:
         self.name = f"readme-stranger-{uuid.uuid4().hex[:8]}"
 
     def start(self, repo: Path) -> None:
-        subprocess.run(
+        started = subprocess.run(
             ["docker", "run", "-d", "--name", self.name, "-w", "/work", self.image, "sleep", "infinity"],
-            check=True, capture_output=True, text=True,
+            capture_output=True, text=True,
         )
+        if started.returncode != 0:
+            raise RuntimeError(f"Docker could not start image {self.image!r}: {started.stderr.strip()}")
+        if subprocess.run(["docker", "exec", self.name, "bash", "-c", "true"], capture_output=True).returncode != 0:
+            raise RuntimeError(f"image {self.image!r} has no bash; pick an image that does (e.g. a Debian/Ubuntu based one)")
         subprocess.run(["docker", "cp", f"{repo}{os.sep}.", f"{self.name}:/work"], check=True, capture_output=True)
 
     def run(self, command: str, timeout: int = 120) -> tuple[int, str]:

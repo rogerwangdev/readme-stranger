@@ -5,6 +5,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import openai
+
 from . import __version__
 from .agent import final_verdict, run_agent
 from .report import render
@@ -40,8 +42,12 @@ def main(argv=None) -> int:
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
         result = check_repo(args.target, args.image, args.model, args.max_steps, Path(args.out))
-    except (subprocess.CalledProcessError, FileNotFoundError, LookupError) as exc:
+    except (subprocess.CalledProcessError, FileNotFoundError, LookupError, RuntimeError) as exc:
         return _fail(f"could not test {args.target}: {exc}")
+    except openai.AuthenticationError:
+        return _fail("OpenAI rejected the API key. Check OPENAI_API_KEY.")
+    except openai.APIError as exc:
+        return _fail(f"OpenAI API error, run stopped: {exc}")
     print()
     print((Path(args.out) / "report.md").read_text(encoding="utf-8"))
     print(f"Saved {Path(args.out) / 'report.md'} and {Path(args.out) / 'trace.jsonl'}")
