@@ -101,7 +101,7 @@ Eight cases break the README in a known way, and four are correct READMEs that m
 clean: one plain, one with a virtualenv, one offering alternative install methods, and one with
 a placeholder file name.
 
-**Synthetic eval, current version, default model `gpt-5.5` (one trial, December 2026):**
+**Synthetic eval, version 0.1.0, default model `gpt-5.5` (one trial, December 2026):**
 8/8 broken READMEs caught with the right category, and 4/4 correct READMEs passed with no false
 alarm. The earlier prompt with `gpt-5.4-mini` scored 8/8 and 3/4 in two trials. These cases are
 small and were written by us, so treat them as a regression check, not proof.
@@ -118,6 +118,12 @@ small and were written by us, so treat them as a regression check, not proof.
    - `gpt-5.5`: **6 confirmed real problems** plus 5 likely ones, with 5 false alarms, at about 4.5× the tokens
 
    That is why `gpt-5.5` is the default.
+3. [False-alarm fixes](eval/false-alarm-fix/README.md) in 0.1.1: two prompt rules and a review
+   pass, where the model re-checks its own findings before reporting. On 2 reruns plus 3 new
+   repos, `gpt-5.5` reported 9 findings: **6 real**, 1 false alarm, 2 debatable or caused by the
+   container. The 5 earlier false alarms did not come back.
+
+Every test we ran, with results and raw reports, is listed in [TESTING.md](TESTING.md).
 
 Run it yourself (a few minutes, cases run in parallel). This needs [uv](https://docs.astral.sh/uv/getting-started/installation/) as well as Docker:
 
@@ -135,10 +141,9 @@ uv run python eval/run_eval.py
 - **No real secrets.** Steps that need a real API key or account are reported as `needs_secret`,
   and anything behind them is not tested.
 - **GUI and browser steps** ("open http://localhost:3000 and click…") are checked with `curl` at best.
-- **It is an LLM, so expect some false alarms.** On our 8 test repos, about 1 in 4 `gpt-5.5`
-  findings was wrong. A typical mistake is running independent examples one after another as if
-  they were one script, or flagging a full-screen UI that needs a real terminal. Results also vary
-  between runs. Treat findings as leads to check, not verdicts: each one quotes the command and
+- **It is an LLM, so expect some false alarms.** In our last check, 1 of 9 `gpt-5.5` findings was
+  wrong (5 of 22 before version 0.1.1). The sample is small, so expect that rate to move.
+  Results also vary between runs. Treat findings as leads to check, not verdicts: each one quotes the command and
   error, and `trace.jsonl` shows everything it ran.
 - Commands run inside the container with network access, as root. Only point it at repos you'd be
   willing to clone and run yourself.
