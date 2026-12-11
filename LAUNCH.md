@@ -24,7 +24,9 @@ None yet.
 When feedback arrives it will be listed here with what changed because of it. Until then, the
 changes between versions came from our own testing, which is recorded in [TESTING.md](TESTING.md):
 
-| Version | What changed | Why |
-|---|---|---|
-| 0.1.0 | First release | |
-| 0.1.1 | Two prompt rules and a review step for findings | 5 of 22 findings in our own check were false alarms |
+| Version | What changed | Why | Result |
+|---|---|---|---|
+| 0.1.0 | First release | | 5 of 22 findings on real repos were false alarms |
+| 0.1.1 (current) | Two prompt rules and a review step for findings | To cut those false alarms | 1 of 9 findings was a false alarm; the 5 earlier ones did not come back |
+
+0.1.1 is the latest release on PyPI, and the code on `main` is the same as that release.
