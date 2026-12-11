@@ -2,7 +2,7 @@ from pathlib import Path
 
 from readme_stranger.agent import Result, Step, final_verdict
 from readme_stranger.report import render
-from readme_stranger.sandbox import find_readme, stage_target, truncate
+from readme_stranger.sandbox import find_readme, remove_tree, stage_target, truncate
 
 
 def finding(severity="error", category="missing_dependency"):
@@ -68,6 +68,7 @@ def test_stage_target_drops_secrets_and_venv(tmp_path: Path):
     assert ".env" not in names and "sub/.env.local" not in names
     assert not any(n.startswith(".venv") for n in names)
     assert find_readme(staged).name == "README.md"
+    remove_tree(staged.parent)
 
 
 def test_placeholder_detection():
@@ -77,3 +78,16 @@ def test_placeholder_detection():
     for cmd in ["pip install -r requirements.txt", "python -m csvsum data/sales.csv --json | jq '.total'",
                 "echo a > /tmp/out.txt", "cd bookmark.py"]:
         assert not looks_like_placeholder(cmd), cmd
+
+
+def test_remove_tree_deletes_read_only_files(tmp_path: Path):
+    import os
+    import stat
+    from readme_stranger.sandbox import remove_tree
+    target = tmp_path / "repo" / ".git" / "objects"
+    target.mkdir(parents=True)
+    f = target / "pack"
+    f.write_text("x")
+    os.chmod(f, stat.S_IREAD)
+    remove_tree(tmp_path / "repo")
+    assert not (tmp_path / "repo").exists()

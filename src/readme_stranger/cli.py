@@ -8,7 +8,7 @@ from pathlib import Path
 from . import __version__
 from .agent import final_verdict, run_agent
 from .report import render
-from .sandbox import Sandbox, find_readme, stage_target
+from .sandbox import Sandbox, find_readme, remove_tree, stage_target
 
 EXIT_CODES = {"works": 0, "works_with_gaps": 1, "broken": 1, "incomplete": 2}
 
@@ -64,7 +64,7 @@ def check_repo(target: str, image: str, model: str, max_steps: int, out: Path, l
                 image=image, model=model, max_steps=max_steps, trace=trace, log=log,
             )
     finally:
-        shutil.rmtree(repo.parent, ignore_errors=True)
+        remove_tree(repo.parent)
     (out / "report.md").write_text(render(result, target), encoding="utf-8")
     return result
 

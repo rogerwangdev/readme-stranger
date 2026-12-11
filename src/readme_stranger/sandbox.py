@@ -2,7 +2,9 @@
 
 import os
 import shutil
+import stat
 import subprocess
+import sys
 import tempfile
 import uuid
 from pathlib import Path
@@ -33,6 +35,22 @@ def truncate(text: str, limit: int = MAX_OUTPUT) -> str:
     return f"{text[:half]}\n... [{len(text) - limit} chars cut] ...\n{text[-half:]}"
 
 
+def _clear_readonly_and_retry(func, path, _exc):
+    os.chmod(path, stat.S_IWRITE)
+    func(path)
+
+
+def remove_tree(path: Path) -> None:
+    """shutil.rmtree that also deletes read-only files (git objects on Windows)."""
+    try:
+        if sys.version_info >= (3, 12):
+            shutil.rmtree(path, onexc=_clear_readonly_and_retry)
+        else:
+            shutil.rmtree(path, onerror=_clear_readonly_and_retry)
+    except OSError:
+        pass
+
+
 def _is_secret_file(name: str) -> bool:
     return name == ".env" or (name.startswith(".env.") and name not in {".env.example", ".env.sample", ".env.template"})
 
@@ -48,7 +66,7 @@ def stage_target(target: str) -> Path:
     dest = Path(tempfile.mkdtemp(prefix="readme-stranger-")) / "repo"
     if "://" in target or target.startswith("git@"):
         subprocess.run(["git", "clone", "--depth", "1", "--quiet", target, str(dest)], check=True)
-        shutil.rmtree(dest / ".git", ignore_errors=True)
+        remove_tree(dest / ".git")
     else:
         src = Path(target).resolve()
         if not src.is_dir():
